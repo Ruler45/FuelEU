@@ -309,7 +309,7 @@ The UI follows a consistent, professional design language:
 - **Styling**: Tailwind CSS 3.4.18
 - **Database ORM**: Prisma 5.22.0
 - **Database**: PostgreSQL (Render serverless)
-- **Dev Tools**: 
+- **Dev Tools**:
   - nodemon 3.1.11 (auto-restart server)
   - ts-node/esm (TypeScript execution)
   - concurrently (run multiple commands)
@@ -320,7 +320,7 @@ The UI follows a consistent, professional design language:
 
 - **ESM Setup**: All imports use `.js` extensions even for TypeScript files (ESM requirement)
 - **Server Hot Reload**: Uses nodemon + ts-node/esm loader for automatic restarts
-- **CORS Configuration**: 
+- **CORS Configuration**:
   - Configured via `CORS_ORIGINS` environment variable (comma-separated list)
   - Default: `http://localhost:5173,http://localhost:5174` (Vite picks next available)
   - For production, add your production domain: `CORS_ORIGINS=https://yourdomain.com,http://localhost:5173`
