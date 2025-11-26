@@ -1,13 +1,15 @@
 // HTTP adapter for Compliance endpoints
 import { Router, Request, Response } from 'express';
 import { CalculateComplianceBalanceUseCase } from '../../../core/application/CalculateComplianceBalanceUseCase.js';
+import { BankRepositoryPort } from '../../../core/ports/BankRepositoryPort.js';
 
 export function createComplianceRouter(
-  calculateCB: CalculateComplianceBalanceUseCase
+  calculateCB: CalculateComplianceBalanceUseCase,
+  bankRepository: BankRepositoryPort
 ): Router {
   const router = Router();
 
-  // GET /compliance/cb?shipId=X&year=2025 - Calculate CB
+  // GET /compliance/cb?shipId=X&year=2025 - Calculate CB (original/unadjusted)
   router.get('/cb', async (req: Request, res: Response) => {
     try {
       const { shipId, year } = req.query;
@@ -25,7 +27,7 @@ export function createComplianceRouter(
     }
   });
 
-  // GET /compliance/adjusted-cb?shipId=X&year=2025 - Get adjusted CB
+  // GET /compliance/adjusted-cb?shipId=X&year=2025 - Get adjusted CB (after banking)
   router.get('/adjusted-cb', async (req: Request, res: Response) => {
     try {
       const { shipId, year } = req.query;
@@ -37,9 +39,23 @@ export function createComplianceRouter(
         shipId as string,
         parseInt(year as string)
       );
+
+      // Get total banked amount for this ship and year
+      const totalBanked = await bankRepository.getTotalBanked(
+        shipId as string,
+        parseInt(year as string)
+      );
+
+      // Adjusted CB = Original CB + Banked Amount
+      const adjustedCbGco2eq = compliance.cbGco2eq + totalBanked;
       
-      // In a real implementation, this would apply banking adjustments
-      res.json(compliance);
+      res.json({
+        ...compliance,
+        originalCb: compliance.cbGco2eq,
+        totalBanked,
+        adjustedCb: adjustedCbGco2eq,
+        note: 'Adjusted CB includes banked compliance balance from previous periods'
+      });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

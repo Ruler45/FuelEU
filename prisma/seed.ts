@@ -59,6 +59,18 @@ async function main() {
       distance: 11900,
       totalEmissions: 4400,
       isBaseline: false
+    },
+    
+    {
+      routeId: 'R006',
+      vesselType: 'Container',
+      fuelType: 'LNG',
+      year: 2025,
+      ghgIntensity: 80.5,
+      fuelConsumption: 4950,
+      distance: 11900,
+      totalEmissions: 4400,
+      isBaseline: false
     }
   ];
 

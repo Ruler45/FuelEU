@@ -42,9 +42,9 @@ const createPool = new CreatePoolUseCase(poolRepository, complianceRepository);
 
 // Create and mount routers (adapters for inbound ports)
 app.use('/routes', createRoutesRouter(getRoutes, setBaseline, compareRoutes));
-app.use('/compliance', createComplianceRouter(calculateCB));
-app.use('/banking', createBankingRouter(bankSurplus, applyBanked));
-app.use('/pools', createPoolingRouter(createPool));
+app.use('/compliance', createComplianceRouter(calculateCB, bankRepository));
+app.use('/banking', createBankingRouter(bankSurplus, applyBanked, bankRepository));
+app.use('/pools', createPoolingRouter(createPool, complianceRepository));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
 

@@ -11,6 +11,13 @@ export class PrismaComplianceRepository implements ComplianceRepositoryPort {
     return record ? this.toDomain(record) : null;
   }
 
+  async findByYear(year: number): Promise<ShipCompliance[]> {
+    const records = await prisma.shipCompliance.findMany({
+      where: { year }
+    });
+    return records.map((record: any) => this.toDomain(record));
+  }
+
   async save(compliance: ShipCompliance): Promise<void> {
     await prisma.shipCompliance.create({
       data: {
