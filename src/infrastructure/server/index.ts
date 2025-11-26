@@ -25,9 +25,14 @@ import { createPoolingRouter } from '../../adapters/inbound/http/poolingRouter.j
 
 const app = express();
 
+// Parse CORS origins from environment variable
+const corsOrigins = process.env.CORS_ORIGINS 
+  ? process.env.CORS_ORIGINS.split(',').map(origin => origin.trim())
+  : ['http://localhost:5173', 'http://localhost:5174'];
+
 // Enable CORS for frontend
 app.use(cors({
-  origin: ['http://localhost:5173', 'http://localhost:5174'],
+  origin: corsOrigins,
   credentials: true
 }));
 
@@ -56,5 +61,7 @@ app.use('/pools', createPoolingRouter(createPool, complianceRepository));
 
 app.get('/health', (req, res) => res.json({ ok: true }));
 
-app.listen(4000, () => console.log('Server listening on http://localhost:4000'));
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => console.log(`Server listening on http://localhost:${PORT}`));
+
 
