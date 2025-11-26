@@ -10,7 +10,7 @@ Full-stack implementation of FuelEU Maritime compliance module with hexagonal ar
 
 ### Folder Structure
 
-```
+```app
 src/
   core/
     domain/          # Domain entities (Route, ShipCompliance, BankEntry, Pool, PoolMember)
@@ -49,6 +49,7 @@ pnpm run db:push
 ```
 
 This will:
+
 - Create all database tables (routes, ship_compliance, bank_entries, pools, pool_members)
 - Seed initial route data (R001-R005)
 
@@ -71,38 +72,44 @@ pnpm run dev
 Or run separately:
 
 - Backend (port 4000):
+
 ```bash
 pnpm run dev:server
 ```
 
 - Frontend (Vite, port 5173):
+
 ```bash
 pnpm run dev:client
 ```
 
 ### Access Points
 
-- Frontend: http://localhost:5173/
-- Backend API: http://localhost:4000/
-- Health Check: http://localhost:4000/health
+- Frontend: <http://localhost:5173/>
+- Backend API: <http://localhost:4000/>
+- Health Check: <http://localhost:4000/health>
 
 ## API Endpoints
 
 ### Routes
+
 - `GET /routes` - Get all routes (with optional filters)
 - `POST /routes/:routeId/baseline` - Set baseline route
 - `GET /routes/comparison` - Compare baseline vs other routes
 
 ### Compliance
+
 - `GET /compliance/cb?shipId=X&year=2025` - Calculate CB
 - `GET /compliance/adjusted-cb?shipId=X&year=2025` - Get adjusted CB (after banking)
 
 ### Banking
+
 - `GET /banking/records?shipId=X&year=2025` - Get bank entries
 - `POST /banking/bank` - Bank positive CB
 - `POST /banking/apply` - Apply banked surplus
 
 ### Pooling
+
 - `POST /pools` - Create compliance pool
 
 ## Features Implemented
@@ -143,6 +150,7 @@ pnpm run dev:client
 ## Database Schema
 
 Tables created:
+
 - `Route` - Route data with GHG intensity
 - `ShipCompliance` - Computed CB records
 - `BankEntry` - Banked surplus tracking
@@ -180,11 +188,13 @@ Seed data includes 5 routes (R001-R005) from the specification.
 If port 5173 is in use, Vite will pick the next available port (5174, etc.).
 
 To force strict port:
+
 ```ts
 // vite.config.ts
 server: { port: 5173, strictPort: true }
 ```
 
 For Prisma connection issues with Render:
+
 - Ensure you use the **external connection URL** from Render dashboard
 - May need `?sslmode=require` appended to DATABASE_URL

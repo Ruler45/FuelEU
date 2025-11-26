@@ -1,5 +1,6 @@
 import express from 'express';
 import bodyParser from 'body-parser';
+import cors from 'cors';
 
 // Import repositories
 import { PrismaRouteRepository } from '../../adapters/outbound/postgres/PrismaRouteRepository.js';
@@ -23,6 +24,13 @@ import { createBankingRouter } from '../../adapters/inbound/http/bankingRouter.j
 import { createPoolingRouter } from '../../adapters/inbound/http/poolingRouter.js';
 
 const app = express();
+
+// Enable CORS for frontend
+app.use(cors({
+  origin: ['http://localhost:5173', 'http://localhost:5174'],
+  credentials: true
+}));
+
 app.use(bodyParser.json());
 
 // Instantiate repositories (adapters for outbound ports)
