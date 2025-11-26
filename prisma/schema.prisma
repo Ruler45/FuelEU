@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL")
+  relationMode = "prisma"
+}
+
+model Route {
+  id              String   @id @default(uuid())
+  routeId         String   @unique
+  vesselType      String
+  fuelType        String
+  year            Int
+  ghgIntensity    Float
+  fuelConsumption Float
+  distance        Float
+  totalEmissions  Float
+  isBaseline      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([year])
+  @@index([routeId])
+}
+
+model ShipCompliance {
+  id        String   @id @default(uuid())
+  shipId    String
+  year      Int
+  cbGco2eq  Float
+  createdAt DateTime @default(now())
+
+  @@unique([shipId, year])
+  @@index([shipId])
+}
+
+model BankEntry {
+  id           String   @id @default(uuid())
+  shipId       String
+  year         Int
+  amountGco2eq Float
+  createdAt    DateTime @default(now())
+
+  @@index([shipId, year])
+}
+
+model Pool {
+  id        String       @id @default(uuid())
+  year      Int
+  createdAt DateTime     @default(now())
+  members   PoolMember[]
+
+  @@index([year])
+}
+
+model PoolMember {
+  id       String @id @default(uuid())
+  poolId   String
+  shipId   String
+  cbBefore Float
+  cbAfter  Float
+  pool     Pool   @relation(fields: [poolId], references: [id])
+
+  @@index([poolId])
+}

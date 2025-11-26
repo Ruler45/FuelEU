@@ -1,0 +1,52 @@
+import express from 'express';
+import bodyParser from 'body-parser';
+
+// Import repositories
+import { PrismaRouteRepository } from '../../adapters/outbound/postgres/PrismaRouteRepository.js';
+import { PrismaComplianceRepository } from '../../adapters/outbound/postgres/PrismaComplianceRepository.js';
+import { PrismaBankRepository } from '../../adapters/outbound/postgres/PrismaBankRepository.js';
+import { PrismaPoolRepository } from '../../adapters/outbound/postgres/PrismaPoolRepository.js';
+
+// Import use cases
+import { GetRoutesUseCase } from '../../core/application/GetRoutesUseCase.js';
+import { SetBaselineUseCase } from '../../core/application/SetBaselineUseCase.js';
+import { CompareRoutesUseCase } from '../../core/application/CompareRoutesUseCase.js';
+import { CalculateComplianceBalanceUseCase } from '../../core/application/CalculateComplianceBalanceUseCase.js';
+import { BankSurplusUseCase } from '../../core/application/BankSurplusUseCase.js';
+import { ApplyBankedUseCase } from '../../core/application/ApplyBankedUseCase.js';
+import { CreatePoolUseCase } from '../../core/application/CreatePoolUseCase.js';
+
+// Import routers
+import { createRoutesRouter } from '../../adapters/inbound/http/routesRouter.js';
+import { createComplianceRouter } from '../../adapters/inbound/http/complianceRouter.js';
+import { createBankingRouter } from '../../adapters/inbound/http/bankingRouter.js';
+import { createPoolingRouter } from '../../adapters/inbound/http/poolingRouter.js';
+
+const app = express();
+app.use(bodyParser.json());
+
+// Instantiate repositories (adapters for outbound ports)
+const routeRepository = new PrismaRouteRepository();
+const complianceRepository = new PrismaComplianceRepository();
+const bankRepository = new PrismaBankRepository();
+const poolRepository = new PrismaPoolRepository();
+
+// Instantiate use cases (core application layer)
+const getRoutes = new GetRoutesUseCase(routeRepository);
+const setBaseline = new SetBaselineUseCase(routeRepository);
+const compareRoutes = new CompareRoutesUseCase(routeRepository);
+const calculateCB = new CalculateComplianceBalanceUseCase(complianceRepository, routeRepository);
+const bankSurplus = new BankSurplusUseCase(bankRepository, complianceRepository);
+const applyBanked = new ApplyBankedUseCase(bankRepository, complianceRepository);
+const createPool = new CreatePoolUseCase(poolRepository, complianceRepository);
+
+// Create and mount routers (adapters for inbound ports)
+app.use('/routes', createRoutesRouter(getRoutes, setBaseline, compareRoutes));
+app.use('/compliance', createComplianceRouter(calculateCB));
+app.use('/banking', createBankingRouter(bankSurplus, applyBanked));
+app.use('/pools', createPoolingRouter(createPool));
+
+app.get('/health', (req, res) => res.json({ ok: true }));
+
+app.listen(4000, () => console.log('Server listening on http://localhost:4000'));
+
